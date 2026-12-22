@@ -1,23 +1,13 @@
-name: Deploy to GitHub Pages
-
+name: Publish Subfolder to Pages
 on:
-  # Runs on pushes targeting the default branch
   push:
-    branches: ["main"]
+    branches: [main]
+    paths: ["pizza-tower/**"]
 
-  # Allows you to run this workflow manually from the Actions tab
-  workflow_dispatch:
-
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
   pages: write
   id-token: write
-
-# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-concurrency:
-  group: "pages"
-  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -26,22 +16,13 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      # Optional: Add your build steps here (e.g., npm ci && npm run build)
-      # - name: Build site
-      #   run: npm ci && npm run build
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+      - uses: actions/checkout@v7
         with:
-          # CHANGE THIS to the specific directory you want to publish
-          path: './pizza-tower'
-
-      - name: Deploy to GitHub Pages
-        id: deployment
+          sparse-checkout: pizza-tower
+          filter: blob:none
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: pizza-tower
+      - id: deployment
         uses: actions/deploy-pages@v4
